@@ -1,0 +1,43 @@
+# Environment and secrets
+.env
+*.tfvars
+!terraform.tfvars.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Data (download locally, do not commit)
+data/
+*.csv
+*.xlsx
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Lambda deployment artifacts
+lambda/**/package/
+lambda/**/*.zip
+
+# Glue temp
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Logs
+*.log

@@ -1,0 +1,9 @@
+aws_region   = "eu-west-1"
+project_name = "retail-lakehouse"
+environment  = "demo"
+
+# Must be globally unique — change this before apply
+s3_bucket_name = "your-name-retail-lakehouse-demo"
+
+# Set to false between demos to skip Kinesis/Firehose hourly charges
+enable_streaming_stack = true

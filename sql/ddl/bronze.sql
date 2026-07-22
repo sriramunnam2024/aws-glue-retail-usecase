@@ -1,0 +1,2 @@
+-- Bronze layer: Firehose writes gzip JSON to s3://<bucket>/bronze/events/
+-- Glue job bronze_to_silver.py reads JSON from this path.
