@@ -30,6 +30,11 @@ Thumbs.db
 .vscode/
 *.swp
 
+# Cursor Canvas (local reference docs, not for repo)
+canvases/
+*.canvas.tsx
+*.canvas.data.json
+
 # Lambda deployment artifacts
 lambda/**/package/
 lambda/**/*.zip
