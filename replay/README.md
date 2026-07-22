@@ -22,6 +22,7 @@ Expected columns: `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceD
 pip install -r ..\requirements.txt
 python replay.py --minutes 5 --rate 200
 python replay.py --max-rows 10000 --rate 100
+python replay.py --skip 20000 --minutes 2 --rate 100 --max-rows 5000
 python replay.py --dry-run
 ```
 
@@ -31,7 +32,8 @@ python replay.py --dry-run
 |------|---------|-------------|
 | `--minutes` | 5 | Stop after N minutes |
 | `--rate` | 200 | Events per second (approximate) |
-| `--max-rows` | all | Cap rows replayed |
+| `--max-rows` | all | Cap rows replayed (after `--skip`) |
+| `--skip` | 0 | Skip first N rows (use silver count for next batch) |
 | `--table` | from env | DynamoDB table name |
 | `--csv` | from env | Path to CSV file |
 | `--dry-run` | off | Print sample events without writing |

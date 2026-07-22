@@ -27,6 +27,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--minutes", type=float, default=5.0, help="Max runtime in minutes")
     parser.add_argument("--rate", type=float, default=float(os.getenv("DEFAULT_RATE", "200")))
     parser.add_argument("--max-rows", type=int, default=None)
+    parser.add_argument(
+        "--skip",
+        type=int,
+        default=0,
+        help="Number of dataset rows to skip before replay (0-based, after cleanup)",
+    )
     parser.add_argument("--table", default=os.getenv("DYNAMODB_TABLE", "retail-lakehouse-events"))
     parser.add_argument("--csv", default=os.getenv("REPLAY_DATA_PATH", os.getenv("REPLAY_CSV_PATH", "data/online_retail.xlsx")))
     parser.add_argument("--region", default=os.getenv("AWS_REGION", "eu-west-1"))
@@ -144,15 +150,22 @@ def load_dataset(path: str) -> pd.DataFrame:
 def main() -> int:
     args = parse_args()
     df = load_dataset(args.csv)
-    if args.max_rows:
-        df = df.head(args.max_rows)
-    df = df.reset_index(drop=True)
+    total_rows = len(df)
+    skip = max(args.skip, 0)
+    if skip >= total_rows:
+        print(f"Nothing to replay: --skip {skip} >= dataset size {total_rows}", file=sys.stderr)
+        return 1
 
-    print(f"Loaded {len(df)} rows from {args.csv}")
+    end = total_rows
+    if args.max_rows is not None:
+        end = min(skip + args.max_rows, total_rows)
+    df = df.iloc[skip:end]
+
+    print(f"Loaded {len(df)} rows from {args.csv} (dataset rows {skip}-{end - 1} of {total_rows - 1})")
     print(f"Target: {args.rate} events/sec for up to {args.minutes} min -> table {args.table}")
 
     if args.dry_run:
-        sample = row_to_item(df.iloc[0], 0)
+        sample = row_to_item(df.iloc[0], skip)
         print(json.dumps(sample, indent=2))
         return 0
 
@@ -162,12 +175,13 @@ def main() -> int:
     total_written = 0
     buffer: list[dict] = []
 
-    for row_index, row in df.iterrows():
+    for offset, (_, row) in enumerate(df.iterrows()):
         if time.monotonic() >= deadline:
-            print(f"Time limit reached after {row_index} rows")
+            print(f"Time limit reached after {offset} rows in this batch")
             break
 
-        buffer.append(dynamodb_item(row_to_item(row, int(row_index))))
+        row_index = skip + offset
+        buffer.append(dynamodb_item(row_to_item(row, row_index)))
 
         if len(buffer) >= BATCH_SIZE:
             total_written += batch_write(args.table, buffer, client)
